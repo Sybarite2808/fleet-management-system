@@ -1,0 +1,17 @@
+# dependencies
+node_modules
+
+# env files
+.env
+.env.*
+!.env.example
+
+# builds
+.next
+dist
+build
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+
