@@ -1,5 +1,6 @@
 import * as VehicleService from "../services/vehicle.service.js";
 import redis from "../config/redis.js";
+import { ownerTripInsights } from "../services/analytics.service.js";
 
 export const createVehicle = async (req, res, next) => {
   try {
@@ -59,6 +60,15 @@ export const browseVehicles = async (req, res, next) => {
   try {
     const vehicles = await VehicleService.browseVehicles(req.query);
     res.status(200).json({ success: true, data: vehicles });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getOwnerAnalytics = async (req, res, next) => {
+  try {
+    const analytics = await ownerTripInsights(req.user.userId);
+    res.status(200).json({ success: true, data: analytics });
   } catch (err) {
     next(err);
   }

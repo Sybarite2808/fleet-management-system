@@ -1,24 +1,27 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import React from "react";
+import { cn } from "@/lib/utils";
 
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {}
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+}
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
-    return (
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ label, error, className, ...props }, ref) => (
+    <div className="flex flex-col gap-1 w-full">
+      {label && <label className="text-sm font-medium text-zinc-700">{label}</label>}
       <input
-        type={type}
+        ref={ref}
         className={cn(
-          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+          "px-3 py-2 rounded border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-zinc-900 bg-white transition-colors",
+          error && "border-red-500",
           className
         )}
-        ref={ref}
+        aria-invalid={!!error}
         {...props}
       />
-    )
-  }
-)
-Input.displayName = "Input"
-
-export { Input }
+      {error && <span className="text-xs text-red-600">{error}</span>}
+    </div>
+  )
+);
+Input.displayName = "Input";

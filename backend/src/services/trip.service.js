@@ -20,7 +20,17 @@ export const assignTripForOwner = async ({ vehicleId, driverId, ownerId }) => {
 };
 
 export const getOwnerTrips = async (ownerId) => {
-  return Trip.find({ ownerId, isDeleted: false }).populate("vehicleId").populate("driverId");
+  return Trip.find({ ownerId, isDeleted: false })
+    .populate("vehicleId")
+    .populate("driverId", "name email")
+    .populate({
+      path: "bookingId",
+      populate: {
+        path: "customerId",
+        select: "name email"
+      }
+    })
+    .sort({ createdAt: -1 });
 };
 
 export const assignTrip = async (bookingId, driverId) => {
@@ -90,5 +100,14 @@ export const cancelTrip = async (tripId, reason = "") => {
 };
 
 export const getDriverTrips = async (driverId) => {
-  return Trip.find({ driverId, isDeleted: false }).populate("vehicleId").populate("bookingId");
+  return Trip.find({ driverId, isDeleted: false })
+    .populate("vehicleId")
+    .populate({
+      path: "bookingId",
+      populate: {
+        path: "customerId",
+        select: "name email"
+      }
+    })
+    .sort({ createdAt: -1 });
 };

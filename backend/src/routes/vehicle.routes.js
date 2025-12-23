@@ -5,6 +5,7 @@ import {
   updateVehicle,
   deleteVehicle,
   browseVehicles,
+  getOwnerAnalytics,
 } from "../controllers/vehicle.controller.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { authorize } from "../middleware/role.middleware.js";
@@ -21,6 +22,7 @@ router.get(
   cache((req) => `owner:vehicles:${req.user.userId}`, 120),
   myVehicles
 );
+router.get("/analytics", authenticate, authorize("OWNER"), getOwnerAnalytics);
 router.patch("/:id", authenticate, authorize("OWNER"), updateVehicle);
 router.delete("/:id", authenticate, authorize("OWNER"), deleteVehicle);
 

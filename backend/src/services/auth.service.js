@@ -9,9 +9,34 @@ import crypto from "crypto";
 ================================ */
 
 export const registerUser = async (data) => {
-  data.password = await hashPassword(data.password);
+  // Validate required fields
+  const { name, email, password, role } = data;
+  if (!name || !email || !password || !role) {
+    const err = new Error("All fields are required");
+    err.status = 400;
+    throw err;
+  }
 
-  const user = await User.create(data);
+  // Validate role
+  if (!["OWNER", "DRIVER", "CUSTOMER"].includes(role)) {
+    const err = new Error("Invalid role");
+    err.status = 400;
+    throw err;
+  }
+
+  // Check for duplicate email
+  const existing = await User.findOne({ email });
+  if (existing) {
+    const err = new Error("Email already registered");
+    err.status = 409;
+    throw err;
+  }
+
+  // Hash password
+  data.password = await hashPassword(password);
+
+  // Create user
+  const user = await User.create({ name, email, password: data.password, role });
 
   return {
     _id: user._id.toString(),

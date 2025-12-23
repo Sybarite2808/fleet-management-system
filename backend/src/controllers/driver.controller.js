@@ -1,4 +1,5 @@
 import * as DriverService from "../services/driver.service.js";
+import { getDriverEarnings } from "../services/analytics.service.js";
 
 export const registerDriver = async (req, res, next) => {
   try {
@@ -47,6 +48,15 @@ export const listDrivers = async (req, res, next) => {
   try {
     const drivers = await DriverService.listDrivers();
     res.status(200).json({ success: true, data: drivers });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getDriverAnalytics = async (req, res, next) => {
+  try {
+    const analytics = await getDriverEarnings(req.user.userId);
+    res.status(200).json({ success: true, data: analytics });
   } catch (err) {
     next(err);
   }

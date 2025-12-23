@@ -1,0 +1,41 @@
+import { memo } from 'react';
+
+interface TableProps {
+  columns: { key: string; label: string; render?: (value: any, row: any) => React.ReactNode }[];
+  data: any[];
+  className?: string;
+}
+
+export const Table = memo<TableProps>(({ columns, data, className = '' }) => {
+  return (
+    <div className={`overflow-x-auto ${className}`}>
+      <table className="min-w-full divide-y divide-zinc-200">
+        <thead className="bg-zinc-50">
+          <tr>
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider"
+              >
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="bg-white divide-y divide-zinc-200">
+          {data.map((row, rowIndex) => (
+            <tr key={rowIndex} className="hover:bg-zinc-50">
+              {columns.map((column) => (
+                <td key={column.key} className="px-6 py-4 whitespace-nowrap text-sm text-zinc-900">
+                  {column.render ? column.render(row[column.key], row) : row[column.key]}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+});
+
+Table.displayName = 'Table';

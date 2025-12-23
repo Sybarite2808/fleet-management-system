@@ -1,19 +1,15 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "../api/auth/[...nextauth]/route";
 
-export default async function DashboardRedirectPage() {
+export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
+  const role = session?.user?.role;
 
-  if (!session) {
-    redirect("/login");
-  }
+  if (role === "OWNER") return redirect("/dashboard/owner");
+  if (role === "DRIVER") return redirect("/dashboard/driver");
+  if (role === "CUSTOMER") return redirect("/dashboard/customer");
 
-  const role = (session.user as any).role;
-
-  if (role === "OWNER") redirect("/dashboard/owner");
-  if (role === "DRIVER") redirect("/dashboard/driver");
-  if (role === "CUSTOMER") redirect("/dashboard/customer");
-
-  redirect("/login");
+  // If not authenticated or unknown role
+  return redirect("/login");
 }

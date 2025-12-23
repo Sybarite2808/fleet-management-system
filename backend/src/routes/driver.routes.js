@@ -5,6 +5,7 @@ import {
   availableVehicles,
   myDriverProfile,
   listDrivers,
+  getDriverAnalytics,
 } from "../controllers/driver.controller.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { authorize } from "../middleware/role.middleware.js";
@@ -33,6 +34,13 @@ router.get(
   authenticate,
   authorize("DRIVER"),
   myDriverProfile
+);
+
+router.get(
+  "/analytics",
+  authenticate,
+  authorize("DRIVER"),
+  getDriverAnalytics
 );
 
 /** Owner */

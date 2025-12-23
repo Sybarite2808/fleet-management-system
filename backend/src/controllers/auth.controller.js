@@ -9,8 +9,14 @@ import { blacklistToken } from "../services/tokenBlacklist.service.js";
 export const register = async (req, res, next) => {
   try {
     const user = await AuthService.registerUser(req.body);
-    res.status(201).json({ success: true, user });
+    res.status(201).json({ success: true, data: { user } });
   } catch (err) {
+    if (err.status === 400) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    if (err.status === 409) {
+      return res.status(409).json({ success: false, message: err.message });
+    }
     next(err);
   }
 };
@@ -20,8 +26,14 @@ export const register = async (req, res, next) => {
 ================================ */
 export const login = async (req, res, next) => {
   try {
-    const data = await AuthService.loginUser(req.body);
-    res.status(200).json({ success: true, ...data });
+    const result = await AuthService.loginUser(req.body);
+    // Flatten user object and add tokens
+    const data = {
+      ...result.user,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+    };
+    res.status(200).json({ success: true, data });
   } catch (err) {
     next(err);
   }
